@@ -17,7 +17,7 @@ please use `neighborly --help` or `python -m neighborly --help`.
 * **-o OUTPUT, --output OUTPUT**: path to write final simulation state
 * **-d, --debug**: Print verbose debug output and save a log file
 * **--no-emit**: Disable creating an output file with the simulation's final state
-* **-q,, --quiet**: Disable all printing to stdout
+* **-q, --quiet**: Disable all printing to stdout
 
 ## Configuring Neighborly with a file
 
