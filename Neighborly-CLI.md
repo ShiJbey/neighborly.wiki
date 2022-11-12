@@ -44,7 +44,7 @@ world_gen_end: <date string> (Optional)
 # The number of years to simulate if no world_gen_end date is provided
 years_to_simulate: <int> (Optional)
 # Size of the town
-town_size: <small | medium | large> or [int, int]
+town_size: <small | medium | large>
 # Name of the town
 town_name: <string>
 # Plugins to load before running
