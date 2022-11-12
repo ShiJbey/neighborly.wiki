@@ -1,33 +1,34 @@
-Neighborly provides a commandline interface (CLI) that runs the simulation and
-accepts configuration files to customize its behavior.
+## Overview
 
-After installing the package via pip, users can run
-`python -m neighborly` to execute the CLI. To see more information
-about the arguments to the CLI, use `python -m neighborly --help`.
+Neighborly provides a command-line interface (CLI) that runs the simulation and
+accepts configuration files to customize its behavior. Users can start the CLI
+by running `neighborly` or `python -m neighborly` in their command line. The CLI
+runs a _Talk of the Town_ clone by default.
+Users can customize the CLI's behavior by specifying command-line arguments or
+using a configuration file. To view the complete list of command-line arguments,
+please use `neighborly --help` or `python -m neighborly --help`.
 
-Here are the arguments accepted by the CLI:
+## Neighborly's command-line arguments 
 
 * **-h, --help**: show help message and exit
 * **-v, --version**: Print the version of Neighborly
-* **-c CONFIG, --config CONFIG**: Path to the neighborlyconfig.yaml file to load for
+* **-c CONFIG, --config CONFIG**: Path to the `neighborlyconfig.yaml` file to load for
     configuration
 * **-o OUTPUT, --output OUTPUT**: path to write final simulation state
 * **-d, --debug**: Print verbose debug output and save a log file
 * **--no-emit**: Disable creating an output file with the simulation's final state
 * **-q,, --quiet**: Disable all printing to stdout
 
-## Neighborlyconfig.yaml
+## Configuring Neighborly with a file
 
-Neighborly uses YAML files for configuration. By default, the Neighborly CLI looks for
-a `neighborlyconfig.yaml` file in the current working directory. If it doesn't find
-one, then it will also look for `neighborlyconfig.yml` and `neighborlyconfig.json`.
-Users may also supply the `-c` or `--config` flags followed by the path to a
-configuration file.
-
+Neighborly uses YAML files for configuration. Below is a schema of a YAML configuration file. 
 Within configuration files, users can specify parameters for the simulation and
-information about any plugins that should be loaded.
-
-Below is a schema of a YAML configuration file. All parameters are optional:
+information about any plugins that should be loaded. All parameters are optional and will 
+be replaced with internal default values if not specified. By default, the Neighborly CLI looks for
+a `neighborlyconfig.yaml` file in the current working directory. If it doesn't find
+one, it will alternatively look for a `neighborlyconfig.yml` or `neighborlyconfig.json` file.
+Users may supply the `-c` or `--config` flags followed by the path to a
+configuration file to point the CLI to a different location.
 
 ```yaml
 # Should the CLI restrict writing to the console
@@ -56,16 +57,18 @@ plugins: # Accepts a list of strings or objects
        ....
 ```
 
-## Handling Plugins
+### Using Plugins
 
-Plugins may be specified using either a name or an object containing the name and path.
-If the plugin was installed to the current python environment using pip, then use the
-name-only version. Neighborly will look for this package in its existing path and
-import it accordingly. If the plugin is a single python file or a package of multiple
-files, the config needs the full object specification. Please supply the name of the
-module/package as if using an import statement, and provide the path to the
-module/package relative to the configuration file.
+Plugins are at the heart of Neighborly's flexibility. Users don't need to touch any
+Python code to use plugins in their simulations. Within their configuration file,
+users can specify the module name for a plugin or a YAML map containing the
+module name of the plugin and an optional path where the plugin can be found. The
+path does not need to be specified if the plugin was installed using pip. If a path
+is specified, Neighborly will look for the plugin on this path and attempt to import it.
+The given path should either be an absolute file path or a path relative to the configuration 
+file's location. Additionally, users may include an options field, which is
+a key-value map of parameters to pass to the plugin when setting it up. Plugin authors 
+should specify documentation on what parameters are available for each plugin.
 
-Instructions for creating a new plugin are on the
-[Create New Plugins](https://github.com/ShiJbey/neighborly/wiki/Creating-New-Plugins-(WIP))
-page.
+
+
