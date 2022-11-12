@@ -33,22 +33,27 @@ Below is a schema of a YAML configuration file. All parameters are optional:
 # Should the CLI restrict writing to the console
 quiet: <yes or no>
 # Seed used for random number generation
-seed: <int>
-# Hours to elapse during low resolution simulation
+seed: <int | string>
+# Hours to elapse each simulation tick
 hours_per_timestep: <int>
 # Starting date for world generation YYYY-MM-DD
-world_gen_start: <iso date string>
+world_gen_start: <date string> (
 # Date world generation ends YYYY-MM-DD
-world_gen_end: <iso date string>
+world_gen_end: <date string> (Optional)
+# The number of years to simulate if no world_gen_end date is provided
+years_to_simulate: <int> (Optional)
 # Size of the town
-town_size: <small | medium | large>
+town_size: <small | medium | large> or [int, int]
 # Name of the town
 town_name: <string>
 # Plugins to load before running
-plugins: # Accepts list of strings or objects
-  - <string> # python module name as if using import statement
-  - name: <string> # python module name as if using import statement
-    path: <string> # Path for where to find the python module/package
+plugins: # Accepts a list of strings or objects
+  - <string> # python module name as if using an import statement
+  - name: <string> # python module name as if using an import statement
+    path: <string> (optional) # Path for where to find the python module/package if local
+    options: # Key-value pair options to pass to the plugin when setting up the simulation
+       <key>: <value>
+       ....
 ```
 
 ## Handling Plugins
