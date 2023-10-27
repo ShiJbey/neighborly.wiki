@@ -42,23 +42,3 @@ attraction_effect_on_romantic_compatibility = SocialRule(
 )
 ```
 
-## Factions
-
-Factions are how group-related social rules are implemented in the system. Characters maintain reputations with factions that make them eligible for relationship boosts based on how good or bad the relationship is. These boosts are then added to the `RelationshipModifiers` component and utilized whenever a relationship score needs to be calculated. The `Factions` component maintains references to all factions that a character belongs to. In this way, factions can be used to represent the intersectional social reality of a character. Also, it provides a method for higher-level social structures to influence individual social interactions.
-
-Example modifiers include: LikedBy, LovedBy, DislikedBy, HatedBy, Likes, Loves, Dislikes, Hates.
-
-Currently, I have no clear direction on how exactly the modifiers should be applied since there is the possibility of a *LikedBy* and *Likes* modifier doubling, down on the modifiers. For now, all the indicative verb forms (Likes, Loves, Dislikes, Hates) are static and should represent general rules of engagement.
-
-```python
-nobles = ... # Instantiate faction
-lessers = ... # Instantiate faction
-
-join_faction(character_a, nobles)
-join_faction(character_b, lessers)
-
-
-character_a.get_component(RelationshipModifiers).add(
-    Hates("Lessers"),
-)
-```
