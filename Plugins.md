@@ -17,7 +17,7 @@ class CustomComponentFactory(AbstractFactory):
 
 def setup(ctx: PluginContext) -> None:
     """Add plugin data to the simulation"""
-    
+
     ctx.engine.add_component_factory(CustomComponentFactory)
 
    # other configuration

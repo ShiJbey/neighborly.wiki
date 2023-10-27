@@ -34,10 +34,10 @@ Neighborly was inspired by lessons learned from working with
 and aims to give people better documentation, simpler interfaces, and more opportunities
 for extension and content authoring.
 
-## Core Features
+## How to use this wiki
 
-* Create custom characters, buildings, life events, and social actions
-* Commandline interface (CLI) tool
-* Configure the CLI using YAML text files
-* Plugin architecture allows users to modularize and share their custom content
-* Export simulation state to JSON for further data processing
+This wiki explains the core building blocks of Neighborly and how to get started simulating your own procedurally generated settlements. [[Getting Started|Getting Started]] page is the best starting point for anyone who is interested. It will run you through the basics of getting started.
+
+## Problems with the wiki
+
+If you notice any error within the wiki, please file an issue and state where the repository maintainers can find the error. Errors can be anything ranging from typos to sample code that doesn't work. Thank you for helping to make Neighborly a smooth tool for people to learn and experiment with.
