@@ -9,7 +9,6 @@
 </h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-unstable-critical?style=flat">
   <img src="https://img.shields.io/pypi/v/neighborly">
   <img src="https://img.shields.io/pypi/pyversions/neighborly">
   <img src="https://img.shields.io/pypi/l/neighborly">
@@ -20,24 +19,14 @@
 
 # Overview
 
-Neighborly is a Python framework for generating and forward-simulating towns of
-characters over large periods of time (decades to centuries). It uses a character-driven
-social simulation that forward-simulates the lives of each character, their jobs,
-routines, relationships, and life events. Users can specify custom characters,
-residential/commercial buildings, occupations, life events, social actions, and more.
+Neighborly is an extensible agent-based settlement simulation. It was built to be a tool for emergent narrative storytelling research. Neighborly generates a virtual settlement and simulates the individual lives of its residents over multiple generations. It models the characters' traits, statuses, relationships, occupations, life events, and more. Neighborly tracks all the life events (starting a new job, falling in love, turning into a demon, etc.), and these become the building blocks for creating emergent stories about characters and their legacies. The entire history of the settlement and its generations of characters is then made available for data analysis or as content for other applications such as games.
 
-Currently, _Neighborly_ works best as a narrative data generator. When the simulation
-ends, users can save the history of events, characters, relationships, and other stuff.
-
-Neighborly was inspired by lessons learned from working with
-[_Talk of the Town_](https://github.com/james-owen-ryan/talktown)
-and aims to give people better documentation, simpler interfaces, and more opportunities
-for extension and content authoring.
+Neighborly's was inspired [_Talk of the Town_](https://github.com/james-owen-ryan/talktown), another settlement simulation for emergent narrative storytelling research. It also draws inspiration from commercial world-simulation games like _Caves of Qud_, _Dwarf Fortress_, _Crusader Kings_, _RimWorld_, and _WorldBox_. It aims to be an easily customizable simulation that can adapt to various narrative settings and support research or entertainment projects.
 
 ## How to use this wiki
 
-This wiki explains the core building blocks of Neighborly and how to get started simulating your own procedurally generated settlements. [[Getting Started|Getting Started]] page is the best starting point for anyone who is interested. It will run you through the basics of getting started.
+This wiki explains the core building blocks of Neighborly and how to get started simulating your own procedurally generated settlements. If you're looking for a tutorial or would like to try Neighborly without downloading it, we recommend that people visit [Google Colab notebook](https://colab.research.google.com/drive/1WxZnCR8afekfBl-vI6WcIcS6OhRGdkam?usp=sharing).
 
 ## Problems with the wiki
 
-If you notice any error within the wiki, please file an issue and state where the repository maintainers can find the error. Errors can be anything ranging from typos to sample code that doesn't work. Thank you for helping to make Neighborly a smooth tool for people to learn and experiment with.
+If you notice any error within the wiki, please file an issue and state where the repository maintainers can find the error. Errors can be anything ranging from typos to sample code that doesn't work. Thank you for helping to make Neighborly a tool for people to learn and experiment with.
