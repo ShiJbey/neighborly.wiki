@@ -1,29 +1,47 @@
-Plugins are how Neighborly enables users to inject custom code into the simulation. They may be single python modules or entire packages. The only requirement is that when importing the plugin, there is a `setup` function available for the simulation to call.
+Plugins are how Neighborly enables users to inject custom code into the simulation. They may be single Python modules or entire packages. The only requirement is that when importing the plugin, there is a top-level `load_plugin(sim)` function available. The `load_plugin` function accepts a simulation instance as input and is free to load all types of new content. Including a `load_plugin` function is a convention to ensure that users of your plugin will intuitively know how to load it into their simulation.
 
-Take a look at the code below. This is an example of a Neighborly plugin that is a single module. It creates a custom component and an associated factory. Finally, it adds the factory to the engine instance passed via the PluginContext object. In addition to adding new components, plugins may also add new systems and resources to the entity-component system.
+Take a look at the code below. This is an example of a Neighborly plugin implemented within a single Python file (module).
 
 ```python
-# custom_plugin.py
+"""Example Plugin.
 
-from neighborly.simulation import PluginContext
-from neighborly.core.ecs import Component
-from neighborly.core.engine import AbstractFactory
+file: example_plugin.py
 
-class CustomComponent(Component):
-    ...
+"""
 
-class CustomComponentFactory(AbstractFactory):
-    ...
+from neighborly.simulation import Simulation
+from neighborly.loaders import load_traits, load_skills, load_districts
 
-def setup(ctx: PluginContext) -> None:
-    """Add plugin data to the simulation"""
+def load_plugin(sim: Simulation) -> None:
+    """Add plugin data to the simulation."""
 
-    ctx.engine.add_component_factory(CustomComponentFactory)
-
-   # other configuration
-    ...
+    load_traits(sim, "path/to/trait_data")
+    load_skills(sim, "path/to/skill_data")
+    load_districts(sim, "path/to/district_data")
 ```
 
-## Including the plugin in the configuration
+User can then load the plugin into their simulation by importing the module and calling the `load_plugin` function. 
 
-There are two methods to import your new plugin. the easiest of the two is to supply the name of the module and the path to import it from relative to the current working directory.
+```python
+"""Example Simulation Script.
+
+"""
+
+from neighborly.simulation import Simulation
+
+import example_plugin
+
+
+def main():
+
+    sim = Simulation()
+
+    example_plugin.load_plugin(sim)
+
+    # other_stuff ...
+
+
+if __name__ == "__main__":
+    main()
+
+```
