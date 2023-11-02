@@ -8,12 +8,12 @@ Business definitions should be placed in JSON data files with other Business def
 
 ### Business Definition Fields
 
-`display_name`: Regular text name or Tracery string used to generate a name for the business.
-`spawn_frequency`: An integer frequency of this business type spawning in a district relative to other business types that can spawn.
-`max_instances`: The maximum instances of this business type that are allowed to coexist within the same district.
-`min_population`: The minimum settlement population required for this business type to spawn.
-`owner_role`: The string ID of the JobRole that the owner will have.
-`employee_roles`: JobRole IDs of employee jobs mapped to the max number of that role available at a business.
+- `display_name`: Regular text name or Tracery string used to generate a name for the business.
+- `spawn_frequency`: An integer frequency of this business type spawning in a district relative to other business types that can spawn.
+- `max_instances`: The maximum instances of this business type that are allowed to coexist within the same district.
+- `min_population`: The minimum settlement population required for this business type to spawn.
+- `owner_role`: The string ID of the JobRole that the owner will have.
+- `employee_roles`: JobRole IDs of employee jobs mapped to the max number of that role available at a business.
 
 ### An example definition
 
