@@ -1,107 +1,98 @@
-# Settlement
+# Settlements and Districts
 
-Settlements are the starting point for the procedural generation process. They set the stage for the types of themes that might emerge from characters interactions, and are the firs t place that users have the ability to express their authorial intent for what the shape of the settlement will be. Settlements themselves are pretty simple, as they only manage a few fields: a name and a list of districts definitions.
+Settlements are the starting point for the procedural generation process. They set the stage for the types of themes that might emerge from characters interactions, and are the first place that users have the ability to express their authorial intent for what the shape of the settlement will be.
 
-Below is an example of a settlement definition inspired by Night City from _Cyberpunk 2077_. This settlement has the name "Night City" and 3 districts: City Center, Uptown, and Downtown. Each district ID corresponds to a separate district definition that we provide in a separate file with district data.
+**Settlement Fields**:
 
-```yaml
-# settlements.yaml
+- `settlement_name`: String text name for the city. Users can also use Tracery rules to define the settlement name
+- `districts`: The IDs of district definitions that make up the settlement
 
-night_city:
-  settlement_name: Night City
-  districts:
-    - city_center
-    - uptown
-    - downtown
+Settlements are divided into one or more districts. Each district defines what types of businesses exist within it and the character types that exist within it. So continuing our Night city example, we define districts within their own JSON file. Each district has a display name, text description, lists of business/residence/character types that can spawn there, and a number of residential/commercial building slots. Currently, districts cannot have subdistricts.
+
+**District Fields**:
+
+- `display_name`: String text name for the city.
+- `description`: A short text description.
+- `business_types`: (1) The ID of a business definition, or (2) A mapping containing a business definition ID, and a spawn frequency override value.
+- `residence_types`: (1) The ID of a residence definition, or (2) A mapping containing a residence definition ID, and a spawn frequency override value.
+- `character_types`: (1) The ID of a character definition, or (2) A mapping containing a character definition ID, and a spawn frequency override value.
+- `business_slots`: The maximum number of businesses the district can support. (default is 0)
+- `residence_slots`: The maximum number of residential buildings the district can support. (default is 0)
+
+Below are examples of settlement and district definitions inspired by Night City from _Cyberpunk 2077_.
+
+```json
+{
+    "cyberpunk_city": {
+        "display_name": "Night City",
+        "districts": [
+            "tech_hub",
+            "underground_market",
+            "nightclub_district"
+        ]
+    }
+}
 ```
 
-```yaml
-# districts.yaml
-
-city_center:
-  display_name: City Center
-uptown:
-  display_name: Uptown
-downtown:
-  display_name: Downtown
-```
-
-## Districts
-
-Settlements are divided into districts. Each district defines what types of businesses exist within it and the character types that exist within it. So continuing our Night city example, we define districts within their own YAML file. Each district has a display name, text description, lists of business/residence/character types that can spawn there, and a number of residential/commercial building slots. Currently, districts cannot have subdistricts.
-
-## Generating settlement names
-
-Users should define new `SettlementGenerator` classes to customize their procedural settlements. By default, the settlement name is generated using Tracery, but the name generator could be swapped out for something like a GPT-2 model.
-
-## Defining Settlements
-
-We define simulation data directly within Python. The most common advice for simulations is to define the data in a separate file type like YAML, JSON, or XML. However, placing the data directly within python is a simpler solution and allows users to easily import definitions from other
-packages.
-
-```python
-farming_district = DistrictDef(
-    # The name of the district (str or string factory)
-    name="Farming District",
-    # The business types that can spawn in this district
-    business_types=[
-        # Businesses types may also contain object that override the spawn
-        # table for this specific district
-        BusinessSpawnInfo(
-            name="farm",
-            max_instances=2,
-            spawn_frequency=3
-        )
-    ],
-    # The types of characters that can spawn in this district
-    character_types=[
-        "farmer"
-    ]
-    # The max amount of buildings that can exist in this district
-    lots=10
-)
-
-market_district = DistrictDef(
-    name="Market District",
-    business_types=[
-        "shop"
-    ],
-    residence_types=[
-        "apartments"
-    ]
-    lots=10
-)
-
-entertainment_district = DistrictDef(
-    name="Entertainment District",
-    business_types=[
-        "brothel", "casino", "bar"
-    ],
-    lots=10
-)
-
-upper_class_residences = DistrictDef(
-    name="Upper Class Residences"
-    residence_types=[
-        "large house"
-    ],
-    character_types=[
-        CharacterSpawnInfo(
-            name="nobles",
-            spawn_frequency=1
-        )
-    ]
-    lots=10
-)
-
-settlement = SettlementDef(
-    name="basic-settlement",
-    settlement_name=using_tracery("#settlement-name#")
-    districts=[
-        "farming_district",
-        "market_district",
-        "entertainment_district",
-        "upper_class_residences"
-    ]
-)
+```json
+{
+    "tech_hub": {
+        "display_name": "Tech Hub District",
+        "description": "The heart of technological innovation and corporate influence.",
+        "business_types": [
+            "tech_company",
+            {
+                "definition_id": "cyber_clinic",
+                "max_instances": 2,
+                "spawn_frequency": 2
+            }
+        ],
+        "character_types": [
+            "corporate_executive",
+            "hacker"
+        ],
+        "residence_types": [
+            "high-rise_apartment",
+            "luxury_condo"
+        ],
+        "business_slots": 5,
+        "residential_slots": 3
+    },
+    "underground_market": {
+        "display_name": "Underground Market District",
+        "description": "A haven for black market deals and shady characters.",
+        "business_types": [
+            "black_market_vendor",
+            "illegal_implant_clinic"
+        ],
+        "character_types": [
+            "smuggler",
+            "fixer",
+            "cyber-enhanced_thug"
+        ],
+        "residence_types": [
+            "cramped_apartment"
+        ],
+        "business_slots": 4,
+        "residential_slots": 2
+    },
+    "nightclub_district": {
+        "display_name": "Nightclub District",
+        "description": "Where the city comes alive at night with music and neon lights.",
+        "business_types": [
+            "nightclub",
+            "underground_rave"
+        ],
+        "character_types": [
+            "partygoer",
+            "DJ"
+        ],
+        "residence_types": [
+            "loft_apartment",
+            "penthouse"
+        ],
+        "business_slots": 6,
+        "residential_slots": 3
+    }
+}
 ```

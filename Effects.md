@@ -64,3 +64,5 @@ sim.world.resource_manager.get_resource(EffectLibrary).add_effect_type(CustomEff
   - Parameters:
     - `preconditions`: list of preconditions
     - `effects`: list of effects
+
+## Defining new effects

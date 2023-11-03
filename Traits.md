@@ -8,17 +8,17 @@ If you are interested in learning how to create custom effect types and make the
 
 Users should define all traits within a JSON file(s). All traits can be specified within the same file. Please remember that if you specify a spawn_frequency, characters may spawn with that trait. If the trait is not meant for characters, this may result in runtime issues. Trait definitions have the following optional fields:
 
-- `display_name`: A one to two-word name for displaying in text. (default is the trait ID)
-- `description`: A short text description of the trait. (default is "")
-- `effects`: A list of effect objects data. (default is [])
-- `conflicts_with`: A list of IDs of traits this trait cannot coexist with on the same object. (default is [])
-- `spawn_frequency`: (For character traits) The relative frequency of a character being gaining the trait when generated. (default is 0)
-- `inheritance_chance_single`: The probability of a character inheriting this trait if one parent has it. (default is 0)
-- `inheritance_chance_both`: The probability of a character inheriting this trait if both parents have it. (default is 0)
+- `display_name`: (str) A one to two-word name for displaying in text. (default is the trait ID)
+- `description`: (str) A short text description of the trait. (default is "")
+- `effects`: (list[dict[str, Any]]) A list of effect objects data. (default is [])
+- `conflicts_with`: (list[str]) A list of IDs of traits this trait cannot coexist with on the same object. (default is [])
+- `spawn_frequency`: (float) (For character traits) The relative frequency of a character being gaining the trait when generated. (default is 0)
+- `inheritance_chance_single`: (float) The probability of a character inheriting this trait if one parent has it. (default is 0)
+- `inheritance_chance_both`: (float) The probability of a character inheriting this trait if both parents have it. (default is 0)
 
-Below is an example of a `Gullible` trait. As with other definition types, we start with a unique trait ID followed by a colon. All attributes for the trait are then specified below it. Notice that it has two effects specified for when this trait is added. Each effect starts with a `type` key that specifies the effect type, followed by additional key-value pair parameters to use when constructing the effect object. Here we have a sociability buff and a social rule. There are buff effects for all character and relationship stats. The `AddSocialRule` effect is special because it is how traits change a character's feelings toward other characters. Here we have a social rule that boosts the gullible character's outgoing reputation scores. See the [[Social Rules|Social Rules]] page for more information about social rules.
+Below is an example of a `Gullible` trait. As with other definition types, we start with a unique trait ID followed by a colon. All attributes for the trait are then specified below it. Notice that it has two effects specified for when this trait is added. Each effect starts with a `type` key that specifies the effect type, followed by additional key-value pair parameters to use when constructing the effect object. Here we have a sociability buff and a social rule. There are buff effects for all character and relationship stats. The `AddSocialRule` effect is special because it is how traits change a character's feelings toward other characters. Here we have a social rule that boosts the gullible character's outgoing reputation scores. See the Social Rules section of the [[Relationships|Relationships]] page for more information about social rules. Finally, we specify that it conflict with the trait that has the ID, skeptical, as well as stats for giving character's this trait at spawn.
 
-```yaml
+```json
 {
     "gullible": {
         "display_name": "Gullible",
@@ -46,6 +46,7 @@ Below is an example of a `Gullible` trait. As with other definition types, we st
         "inheritance_chance_both": 0.5
     }
 }
+
 ```
 
 ## Loading traits into the simulation
@@ -58,41 +59,46 @@ from neighborly.loaders import load_traits
 
 sim = Simulation()
 
-load_traits(sim, "path/to/file")`
+load_traits(sim, "path/to/file")
+
 ```
 
-## How do characters get traits?
+## Using traits from Python
 
-All traits that have a spawn_frequency greater than zero are considered for selection when generating a new character. The default is to select a max of 3 eligible traits. This all happens within a call to `create_character(world, "definition_id")`. If you want to change the max number of spawned traits, add the `n_traits` keyword argument to the `create_character` function call. The following code would create a new character using the "aristocrat" definition with a maximum of 8 traits.
-
-```python
-create_character(sim.world, "aristocrat", n_traits=8)
-```
-
-## Using traits from python
-
-Neighborly has a few helper functions to help users interface with traits from Python -- `add_tait`, `has_trait`, and `remove_trait`. The helper functions are located in the `neighborly.helpers.traits` module. Users should use these functions instead of interfacing directly with the `Traits` component that is attached to all characters, relationships, and businesses. Each function accepts the GameObject to modify and the definition ID of the trait.
+Neighborly has a few helper functions to help users interface with traits from Python -- `add_trait`, `has_trait`, and `remove_trait`. The helper functions are located in the `neighborly.helpers.traits` module. Users should use these functions instead of interfacing directly with the `Traits` component that is attached to all characters, relationships, and businesses. Each function accepts the GameObject to modify and the definition ID of the trait.
 
 ```python
 from neighborly.simulation import Simulation
 from neighborly.helpers.traits import add_trait, has_trait, remove_trait
+from neighborly.helpers.relationships import get_relationship
 from neighborly.loaders import load_traits, load_characters
 
 sim = Simulation()
 
-load_traits(sim, "path/to/file.json")
-load_characters(sim, "path/to/characters.json")
+# Load trait and character definition data
+load_traits(sim, "path/to/file")
+load_characters(sim, "path/to/file")
 
 # Traits are initialized at the start of the simulation
 sim.initialize()
 
-character = create_character(sim.world, "farmer")
+chris = create_character(sim.world, "farmer")
 
-add_trait(character, "flirtatious")
+# Add a trait to Chris with the ID "flirtatious"
+add_trait(chris, "flirtatious")
 
-assert has_trait(character, "flirtatious") is True
+# Create another character
+sam = create_character(sim.world, "farmer")
 
-remove_trait(character, "flirtatious")
+# Adds two traits to the relationship from Chris to Sam
+add_trait(get_relationship(chris, sam), "friends")
+add_trait(get_relationship(chris, sam), "rivals")
 
-assert has_trait(character, "flirtatious") is False
+# Adds two traits to the relationship from Sam to Chris
+add_trait(get_relationship(sam, chris), "friends")
+add_trait(get_relationship(sam, chris), "rivals")
+
+# Chris is no longer flirtatious and any effects of the trait are removed
+remove_trait(chris, "flirtatious")
+
 ```
