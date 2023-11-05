@@ -2,7 +2,7 @@
 
 Neighborly tracks characters' proficiency levels for various skills. Every skill has a value on the range 0 to 255, with 255 meaning that a character has maxed-out that skill. skills can be things like cooking, swordsmanship, marksmanship, water magic, explosion magic, flirting, etc.
 
-Characters can be given skills when they are generated, and they can acquire skills from working various jobs. Skills are mainly used as a precondition for characters qualifying for certain job roles at businesses within the settlement. The [[Job Role|Job Roles]] wiki page explains how to perform skill checks as preconditions for job roles. Skills may also be used as event probability considerations or buffs when calculating the probability of success when performing a behavior.
+Characters can be given skills when they are generated, and they can acquire skills from working various jobs. Skills are mainly used as a precondition for characters qualifying for certain job roles at businesses within the settlement. The [[Busibesses|Businesses]] wiki page explains how to perform skill checks as preconditions for job roles. Skills may also be used as event probability considerations or buffs when calculating the probability of success when performing a behavior.
 
 ## How are skills represented?
 
