@@ -6,7 +6,7 @@ Each timestep there is a chance that a new character will spawn into a vacant re
 
 Characters have the following default components that manage their internal data. Custom character implementations should ensure that these components are present when instantiating Character GameObjects.
 
-- `Character`: Character demographic data such as their name, age, sex, and species.
+- `Character`: Character demographic data such as their first name, last name, age, sex, and species.
 - `Traits`: A collection of traits attached to the character.
 - `Skills`: A mapping of Skills to skill level stats.
 - `Stats`: A mapping of stat ID's to Stat instances.
@@ -15,6 +15,37 @@ Characters have the following default components that manage their internal data
 - `LocationPreferences`: A collection of rules that determine what locations a character is most likely to frequent during a month.
 - `SocialRules`: A collection of social rules that affect a character's relationship's stats.
 - `PersonalEventHistory`: Stores a list of all the life events that have directly involved this characters.
+
+## Sexes
+
+Every character has a biological sex that is stored within their `Character` components. A character's sex may be `MALE`, `FEMALE`, or `NOT_SPECIFIED`. We represent it this way to simplify reproduction calculations.
+
+## Life stages
+
+As characters get older, they can age physically. Characters have the following life stages they can progress through: `CHILD`, `ADOLESCENT`, `YOUNG_ADULT`, `ADULT`, and `SENIOR`. The ages at which character reach these life stages varies based on the character's species. Events and systems can use a character's life stage to determine when and if character's should engage in certain behaviors.
+
+## Species
+
+Each character has a species that defines parameters for their biological processes. For example, it handles aging parameters for when characters change life stages and character lifespans.
+
+Species are specified as a subtype of `Trait`. This means that species can take advantage of all the same `Effects` that normal traits do. Species should be defined within JSON files containing other trait or species definitions. So that the system recognizes the traits as species, add a `"definition_type": "species"` attribute to the definition. This will tell the `TraitLibrary` to load the definition as a new species.
+
+The example below shows a definition for a `human` species.
+
+```json
+{
+    "human": {
+        "definition_type": "species",
+        "display_name": "Human",
+        "description": "A plain ol' human being.",
+        "adolescent_age": 13,
+        "young_adult_age": 20,
+        "adult_age": 30,
+        "senior_age": 65,
+        "lifespan": 80,
+    }
+}
+```
 
 ## Character stats
 
@@ -75,26 +106,6 @@ Character definitions specify parameters for creating new instances of character
 
 ```
 
-### Defining new species types
-
-Each character has a species that defines how the character ages over time. Users can define new species using the same method as defining new traits. They should add an entry to their traits data file and follow the template below:
-
-```json
-{
-    "human": {
-        "definition_type": "DefaultSpeciesDef",
-        "display_name": "Human",
-        "description": "A plain ol' human being.",
-        "adolescent_age": 13,
-        "young_adult_age": 20,
-        "adult_age": 30,
-        "senior_age": 65,
-        "lifespan": 80,
-        "spawn_frequency": 0
-    }
-}
-```
-
 ## How do characters get traits?
 
 All traits that have a spawn_frequency greater than zero are considered for selection when generating a new character. The default is to select a max of 3 eligible traits. This all happens within a call to `create_character(world, "definition_id")`. If you want to change the max number of spawned traits, add the `n_traits` keyword argument to the `create_character` function call. The following code would create a new character using the "aristocrat" definition with a maximum of 8 traits.
@@ -102,3 +113,9 @@ All traits that have a spawn_frequency greater than zero are considered for sele
 ```python
 create_character(sim.world, "aristocrat", n_traits=8)
 ```
+
+## Reproduction
+
+Female characters have a chance to get pregnant while in romantic relationships with a male character. This depends on their fertility values. By default, a couple's chance to conceive is the average of their fertility scores.
+
+When a character becomes pregnant, they will gain a `Pregnant` component that contains a reference to other parent of the conceived child, and the date the child will be born. After nine months of simulation time, a new child is spawned into the simulation. Its attributes are a mix of the parents.

@@ -2,12 +2,9 @@
 
 Entity-component systems (ECS) is a software architecture pattern that is popular in game development for its performance benefits and ability to represent combinatorially complex objects. It is a way of representing objects in the game world by composing entities out of components that contain data and running systems that operate on and modify components. ECS architectures emphasize representing objects using component composition rather than object-oriented inheritance trees. ECS architectures have a long history in Roguelike game development and have recently gained traction with large game engines like [Unity](https://docs.unity3d.com/Packages/com.unity.entities@1.0/manual/index.html) and [Unreal](https://docs.unrealengine.com/5.0/en-US/overview-of-mass-entity-in-unreal-engine/).
 
-
 Within an ECS, the world is represented as a collection of entities. Each entity has a set of components associated with it. Components are collections of related data that model a particular aspect of the simulation. For example, a Position component might contain two numerical values, x and y. Systems are functions that manipulate the data within components to update the simulation. A common example is a PhysicsSystem that updates an entity’s Position component based on the presence and values of a Velocity component.
 
-
 If you want a more in-depth discussion, please refer to this [FAQ article from the Flecs ECS library](https://github.com/SanderMertens/ecs-faq#what-is-ecs).
-
 
 ECSs are designed to be an optimization strategy for data-intensive applications such as games and simulations. The main idea is to separate data from the processes that operate on that data. Then all similar data structures are stored together in memory to improve runtime performance by reducing cache misses. Neighborly does not get the same performance gains seen with C++ and C#-based ECSs, but it does enjoy the benefit of data-driven content authoring and the iterative layering of complexity through systems.
 

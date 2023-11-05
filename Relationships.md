@@ -1,12 +1,54 @@
 # Relationships
 
-Relationships track how characters and groups feel about each other. Relationships have five core stats. Relationships are directed.  So they describe the feelings of the relationship *owner* to a *target*.
+Relationships track how characters feel about each other. They track directed stats that represent the feelings of the owner of the relationship toward the target of the relationship. In this way, characters may have asymmetric relationships. For instance, one character having a high reputation value of the other, but the feelings not being reciprocated.
 
-1. `Romance`: A measure of the owner's romantic affinity toward the target.
-2. `Reputation`: A measure of the owner's general (or platonic) affinity toward the target.
-3. `RomanticCompatibility`: A measure of how strongly romantic feelings will passively grow or decrease over time.
-4. `PlatonicCompatibility`: A measure of how strongly the reputation state will passively grow or decrease over time.
-5. `InteractionScore`: A measure of how often characters interact during a year. This affects the strength of the passive growth/decline of the romance and reputation stats.
+Relationships are represented as GameObjects with two required components `Relationship`, `Traits`, and `Stats`. The `Relationship` component tracks the owner and target of the relationship, the `Traits`component tracks all traits applied to the relationship, and the `Stats` component tracks stats related to the relationship.
+
+## Relationship stats
+
+The following are the stats used to represent relationships:
+
+- `romance`: A measure of the owner's romantic affinity toward the target.
+- `reputation`: A measure of the owner's general (or platonic) affinity toward the target.
+- `romantic_compatibility`: A measure of how strongly romantic feelings will passively grow or decrease over time.
+- `compatibility`: A measure of how strongly the reputation state will passively grow or decrease over time.
+- `interaction_score`: A measure of how often characters interact during a year. This affects the strength of the passive growth/decline of the romance and reputation stats.
+
+## Working with stats in Python
+
+The following is an example of how to create new relationships between characters, manually modify stats, and apply traits to the relationship.
+
+```python
+from neighborly.simulation import Simulation
+from neighborly.helpers.traits import add_trait, has_trait, remove_trait
+from neighborly.helpers.relationships import get_relationship
+from neighborly.loaders import load_traits, load_characters
+
+sim = Simulation()
+
+# Load trait and character definition data
+load_traits(sim, "path/to/file")
+load_characters(sim, "path/to/file")
+
+# Traits are initialized at the start of the simulation
+sim.initialize()
+
+chris = create_character(sim.world, "person")
+sam = create_character(sim.world, "person")
+
+# Adds two traits to the relationship from Chris to Sam
+# The get_relationship(...) function creates a new relationship
+# if one does not already exist.
+add_trait(get_relationship(chris, sam), "friends")
+add_trait(get_relationship(chris, sam), "rivals")
+
+# Adds two traits to the relationship from Sam to Chris
+add_trait(get_relationship(sam, chris), "friends")
+add_trait(get_relationship(sam, chris), "rivals")
+
+# Reduce the base value of the romance stat by 25
+get_stat(get_relationship(sam, chris), "romance").base_value -= 25
+```
 
 ## Social Rules
 

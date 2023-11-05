@@ -1,99 +1,153 @@
-## Character Behavior
+# Life events
 
-Character behavior is executed two ways.
+`LifeEvent`s provide the narrative substance to the simulation. The narratives that emerge from the simulation are sequences of life events combined with observations about the state of the world, and who is engaged in the events. As characters go about their business, life events are selected randomly from a pool and execute given that they meet some preconditions. Life events are then recorded in the simulations `GlobalEventHistory` for later processing.
 
-The first and primary way is life events. Life events are triggered when
-there are characters or other GameObjects that fit the specifications
-for the roles defined by the event. You can think of Roles like roles in
-a theatrical performance. GameObjects are cast into these roles if they
-meet the requirements of the role.
+One can think of life events as the major things that happen in a characters life or at least any event that the simulation designer thinks is significant enough to be included in a characters personal backstory (managed by their `PersonalEventHistory` component).
 
-When all roles are successfully casted, the event may trigger some additional
-code to run that makes changes to the state of the simulation. This code
+Life events are an essential part of specifying character behavior. Internally, they are used to handle things like characters changing life stage, departing from the settlement, moving residences, or dying. Later we discuss how to create new `LifeEvent` subtypes.
 
-When an event fires, the simulation makes a record of it and the GameObjects
-casted into the roles. We can use this information later for story sifting or
-debugging.
+## Defining new LifeEvent types
 
-## What is the difference between behaviors and events?
+The following is an example of a `JobPromotion` in which a character is promoted from a lower-level to a higher position at the business where they work. There are a few things that users should note.
 
-Events immediately create a new event that is recorded in the
-simulation's history. They assume that when all the roles have
-been casted, there are no additional checks that could veto the
-event or directly trigger cascading events.
+First, we provide a new constructor that manages setting the roles for an event. The base constructor for `LifeEvent` takes the simulations world instance and a Sequence of EventRoles as input. `EventRole`s are role names for the event associated with GameObject instances.
 
-Behaviors are an abstraction built on behavior trees. Like events,
-they cast an initial set of characters before executing the tree
-logic. These characters are stored in a roles array within the
-behavior tree's blackboard. Each leaf node in the tree
-receives the current blackboard and world instances an parameters.
-Nodes are responsible for performing checks and executing **Actions**.
+Second, there are three consideration functions decorated with `@staticmethod` and `@event_consideration`. These functions change the probability of this event being selected from among the bool of other eligible life events. Each consideration takes a life event as input and returns a probability score between 0 and 1. If a zero is returned, the event's probability is zero. If a negative number is returned, the consideration is ignored from the final probability calculation. The final event probability is the average of the `base_probability` with the non negative considerations.
 
-**Reserved Blackboard Keys**
+Third, the `execute` function contains code that should run when we call the `dispatch()` method on the event. This is where we update the world state to reflect the character being promoted from their old role to their new role. Events are allowed to dispatch other life events within their `execute` methods.
 
-* "roles" - List of roles cast before and during execution
-* "trigger" - Previous BehaviorTree/Action that triggered this (optional)
-* "" -
+Fourth, all `LifeEvent` subtypes need to override to `instantiate` class method. This method is used to create new instances of the life event given the subject of whose life the event pertains to. This is code goes that searches the simulation for other GameObjects to cast into the event's roles. If objects are successfully found for all roles, then we return a new instance of the life event. If not, we return None.
 
-This how-to explains the way that I have created new LifeEventTypes
-and added them to the simulation.
+If users do not want an event to be directly triggerable by the `LifeEventSystem`, they should have the instantiate method just return None. The event will still be constructable by directly using the constructor, but users will not be able to dynamic cast the event's roles.
 
-# What are LifeEventTypes
-
-**LifeEventTypes** are how characters express behavior, interact,
-and react to their world. They are constructed with a name,
-probability of running, set of roles, and an execution/effect function.
-
-# Step 1: Create a factory function
-
-The first step is creating a factory function that will return an instance of
-your custom life event. For clarity, we use the following naming convention.
-`<custom_event_name>_event_type` in all lowercase, separated by underscores.
-Within this function, we will define nested functions to handle casting
-characters into roles and executing the event. I found that this encapsulates
-everything nicely while leaving you the ability to customize behavior.
-
-Take a look at the code below. We define a custom event type called `win_lottery_event_type`.
-When this event activates, the chosen character will become a millionaire.
+Finally, we override the `__str__` method to return a string description of the event.
 
 ```python
-def custom_event_type(probability: float) -> LifeEventType
-    """Character experiences custom life event"""
+class JobPromotion(LifeEvent):
+    """The character is promoted at their job from a lower role to a higher role."""
 
-    def bind_character(world: World, event: LifeEvent) -> Optional[GameObject]:
-        """Choose random adult"""
-        candidates: List[GameObject] = []
-        for gid, adult in world.get_components(Adult):
-                candidates.append(adult.gameobject)
+    base_probability = 0.5 # <-- The probability without considerations
 
-        if candidates:
-            return world.get_resource(NeighborlyEngine).rng.choice(candidates)
+    def __init__(
+        self,
+        subject: GameObject,
+        business: GameObject,
+        old_role: GameObject,
+        new_role: GameObject,
+    ) -> None:
+        super().__init__(
+            world=subject.world,
+            roles=(
+                EventRole("subject", subject, True),
+                EventRole("business", business),
+                EventRole("old_role", old_role),
+                EventRole("new_role", new_role),
+            ),
+        )
 
-    def execute(world: World, event: LifeEvent) -> EventResult:
-        character = world.get_gameobject(event["Character"])
-        new_assassin.add_component(Assassin())
-        return EventResult(generated_events=[event])
+    @staticmethod
+    @event_consideration
+    def relationship_with_owner(event: LifeEvent) -> float:
+        """Considers the subject's reputation with the business' owner."""
+        subject = event.roles["subject"]
+        business_owner = event.roles["business"].get_component(Business).owner
 
-    return LifeEventType(
-        name="BecomeAssassin",
-        probability=probability,
-        execute_fn=execute,
-        roles=[EventRoleType(name="Character", binder_fn=bind_character)],
-    )
+        if business_owner is not None:
+            return get_stat(
+                get_relationship(business_owner, subject),
+                "reputation",
+            ).normalized
+
+        return -1
+
+    @staticmethod
+    @event_consideration
+    def boldness_consideration(event: LifeEvent) -> float:
+        """Considers the subject's boldness stat."""
+        return get_stat(event.roles["subject"], "boldness").normalized
+
+    @staticmethod
+    @event_consideration
+    def reliability_consideration(event: LifeEvent) -> float:
+        """Considers the subjects reliability stat."""
+        return get_stat(event.roles["subject"], "reliability").normalized
+
+    def execute(self) -> None:
+        character = self.roles["subject"]
+        business = self.roles["business"]
+        new_role = self.roles["new_role"]
+
+        business_data = business.get_component(Business)
+
+        # Remove the old occupation
+        character.remove_component(Occupation)
+
+        business_data.remove_employee(character)
+
+        # Add the new occupation
+        character.add_component(
+            Occupation(
+                business=business,
+                start_date=self.world.resource_manager.get_resource(SimDate),
+                job_role=new_role.get_component(JobRole),
+            )
+        )
+
+        business_data.add_employee(character, new_role.get_component(JobRole))
+
+    @classmethod
+    def instantiate(cls, subject: GameObject, **kwargs: Any) -> LifeEvent | None:
+        rng = subject.world.resource_manager.get_resource(random.Random)
+
+        if subject.has_component(Occupation) is False:
+            return None
+
+        occupation = subject.get_component(Occupation)
+        current_job_level = occupation.job_role.job_level
+        business_data = occupation.business.get_component(Business)
+        open_positions = business_data.get_open_positions()
+
+        higher_positions = [
+            role
+            for role in open_positions
+            if (
+                role.job_level > current_job_level
+                and role.check_requirements(subject)
+            )
+        ]
+
+        if len(higher_positions) == 0:
+            return None
+
+        # Get the simulation's random number generator
+        rng = subject.world.resource_manager.get_resource(random.Random)
+
+        chosen_role = rng.choice(higher_positions)
+
+        return JobPromotion(
+            subject=subject,
+            business=business_data.gameobject,
+            old_role=occupation.job_role.gameobject,
+            new_role=chosen_role.gameobject
+        )
+
+
+    def __str__(self) -> str:
+        subject = self.roles["subject"]
+        business = self.roles["business"]
+        old_role = self.roles["old_role"]
+        new_role = self.roles["new_role"]
+
+        return (
+            f"{subject.name} was promoted from {old_role.name} to "
+            f"{new_role.name} at {business.name}."
+        )
 ```
 
-## Step 2: Create a Millionaire Component
+## Loading events into the simulation
 
-The above code will give an error because we have not defined a `Millionaire`
-component. We will do this now. The code below creates a new Status component
-class.
+To load a new LifeEvent subtype into the simulation (to be triggered by the `LifeEventSystem`), use the `register_life_event_type(sim, ...)` helper function provided within the `neighborly.loaders` module.
 
-```
-from neighborly.core.status import Status
-
-class Millionaire(Status):
-
-    def __init__(self) -> None:
-        super().__init__("Millionaire", "This character is rich")
-
+```python
+register_life_event_type(sim, JobPromotion)
 ```
